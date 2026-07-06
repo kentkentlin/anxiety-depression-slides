@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>焦虑抑郁患者常见症状的识别</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #faf9f7;
+  --fg: #2d2d2d;
+  --accent: #5b7b94;
+  --accent-light: #e8eef3;
+  --warn: #c4564a;
+  --warn-light: #fdf0ee;
+  --muted: #888;
+  --card-bg: #fff;
+  --border: #e6e4e0;
+  --shadow: 0 2px 12px rgba(0,0,0,.06);
+}
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Navigation bar */
+nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 100;
+}
+
+nav button {
+  border: none;
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 8px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all .2s;
+}
+nav button:hover { background: var(--accent); color: #fff; }
+nav button:disabled { opacity: .3; cursor: default; }
+nav .page-indicator {
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 80px;
+  text-align: center;
+}
+nav .dot-group {
+  display: flex; gap: 6px;
+}
+nav .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: all .2s;
+}
+nav .dot.active { background: var(--accent); width: 24px; border-radius: 4px; }
+
+/* Slides container */
+.slides-wrapper {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 40px 70px;
+}
+
+.slides {
+  width: 100%;
+  max-width: 900px;
+  max-height: 100%;
+  position: relative;
+}
+
+.slide {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: all .35s ease;
+  pointer-events: none;
+  padding: 48px 56px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow-y: auto;
+  max-height: 65vh;
+}
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* Typography */
+.slide h1 {
+  font-size: 2.2em;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--fg);
+  line-height: 1.3;
+}
+.slide h2 {
+  font-size: 1.6em;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent-light);
+  padding-bottom: 10px;
+}
+.slide h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  margin: 20px 0 8px;
+  color: var(--fg);
+}
+.slide p, .slide li {
+  font-size: 1.05em;
+  line-height: 1.75;
+  color: #444;
+}
+.slide ul, .slide ol {
+  padding-left: 24px;
+  margin: 8px 0;
+}
+.slide li { margin-bottom: 6px; }
+
+/* Tables */
+.slide table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: .95em;
+}
+.slide th {
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+}
+.slide td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.slide tr:last-child td { border-bottom: none; }
+
+/* Special blocks */
+.callout {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  padding: 14px 18px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: .95em;
+  line-height: 1.7;
+}
+.warning {
+  background: var(--warn-light);
+  border-left: 4px solid var(--warn);
+  padding: 14px 18px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: .95em;
+  line-height: 1.7;
+}
+
+/* Cover slide */
+.cover {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 400px;
+}
+.cover h1 {
+  font-size: 2.6em;
+  margin-bottom: 12px;
+}
+.cover .subtitle {
+  font-size: 1.2em;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+.cover .meta {
+  font-size: .9em;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* Objectives */
+.objectives li {
+  list-style: none;
+  padding: 12px 0 12px 40px;
+  position: relative;
+  font-size: 1.1em;
+  border-bottom: 1px solid var(--border);
+}
+.objectives li::before {
+  content: attr(data-num);
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 28px; height: 28px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .8em;
+  font-weight: 700;
+}
+
+/* Notes toggle */
+.notes-toggle {
+  position: fixed;
+  top: 12px; right: 20px;
+  background: rgba(255,255,255,.85);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 100;
+  color: var(--muted);
+}
+.notes-content {
+  display: none;
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: #fffbf0;
+  border-left: 3px solid #e6c960;
+  border-radius: 0 6px 6px 0;
+  font-size: .9em;
+  line-height: 1.7;
+  color: #6b5e3a;
+}
+.show-notes .notes-content { display: block; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .slide { padding: 28px 24px; }
+  .slide h1 { font-size: 1.5em; }
+  .slide h2 { font-size: 1.2em; }
+  .slides-wrapper { padding: 20px 16px 70px; }
+}
+
+/* Print */
+@media print {
+  body { overflow: visible; height: auto; }
+  .slides-wrapper { overflow: visible; padding: 0; }
+  .slide { position: relative; opacity: 1; transform: none; pointer-events: auto; page-break-after: always; box-shadow: none; max-height: none; }
+  nav, .notes-toggle { display: none; }
+}
+</style>
+</head>
+<body>
+
+<button class="notes-toggle" onclick="document.body.classList.toggle('show-notes');this.textContent=document.body.classList.contains('show-notes')?'隐藏讲师备注':'显示讲师备注'">显示讲师备注</button>
+
+<div class="slides-wrapper">
+<div class="slides" id="slides">
+
+<!-- 1: Cover -->
+<div class="slide cover">
+  <h1>焦虑抑郁患者<br>常见症状的识别</h1>
+  <div class="subtitle">精神心理临床基础培训</div>
+  <div class="meta">讲者：________　｜　日期：________</div>
+</div>
+
+<!-- 2: Objectives -->
+<div class="slide">
+  <h2>学习目标</h2>
+  <ul class="objectives">
+    <li data-num="1">能说出焦虑障碍的常见心理和躯体症状</li>
+    <li data-num="2">能说出抑郁障碍的常见心理和躯体症状</li>
+    <li data-num="3">了解两者的区别与共病，知道什么时候该进一步评估</li>
+  </ul>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>简单带过，不需要展开。这一页就是让学员知道今天要学什么。约1分钟。</div>
+</div>
+
+<!-- 3: Opening -->
+<div class="slide">
+  <h2>开场 · 一个常见场景</h2>
+  <div class="callout">
+    一个患者反复心慌、胸闷、失眠。<br>
+    查了心电图、心肌酶、心脏彩超——全部正常。<br>
+    但他说："我真的很难受。"
+  </div>
+  <p style="margin-top: 20px;">你觉得，这是什么问题？</p>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>让学员举手或口头回应。不管他们答什么，引导到一句话——"身体的症状，有时候根源在情绪。"这个开场就是为了打破惯性思维：躯体症状 ≠ 器质性疾病。约2分钟。</div>
+</div>
+
+<!-- 4: Why -->
+<div class="slide">
+  <h2>为什么要学这个</h2>
+  <ul>
+    <li>焦虑和抑郁是精神科/心理门诊<strong>最常见</strong>的两类问题</li>
+    <li>两者共病率高达 <strong>50%–60%</strong></li>
+    <li>大量患者以躯体不适就诊，辗转各科查不出原因</li>
+    <li>早识别 → 早干预 → 更好的预后</li>
+  </ul>
+  <p style="margin-top: 16px; color: var(--accent); font-weight: 600;">识别症状，就是第一步。</p>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>快速过。重点是让学员知道"今天学的东西是实用的"。约1分钟。</div>
+</div>
+
+<!-- 5: Anxiety psych -->
+<div class="slide">
+  <h2>焦虑障碍 · 心理症状</h2>
+  <table>
+    <tr><th>症状</th><th>具体表现</th></tr>
+    <tr><td><strong>过度担忧</strong></td><td>对日常事件持续、难以控制的担心。明知没必要，停不下来。</td></tr>
+    <tr><td><strong>紧张不安</strong></td><td>总觉得"要出事"，坐立不安，没法放松。</td></tr>
+    <tr><td><strong>注意力困难</strong></td><td>脑子里像塞满了东西，集中不了精神。</td></tr>
+    <tr><td><strong>易激惹</strong></td><td>容易被小事触发，脾气比平时大。</td></tr>
+    <tr><td><strong>恐惧性回避</strong></td><td>回避引发焦虑的场景——人多、密闭空间、社交场合。</td></tr>
+  </table>
+  <div class="callout" style="margin-top: 16px;">正常的担心有具体原因。焦虑障碍的担心是<strong>"漂浮的"</strong>——一个担忧刚放下，下一个又接上来。</div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>关键区分：正常担心 vs 病理担心的区别。问学员："你们见过这样的病人吗？"让他们说。约3分钟。</div>
+</div>
+
+<!-- 6: Anxiety somatic -->
+<div class="slide">
+  <h2>焦虑障碍 · 身体在报警</h2>
+  <table>
+    <tr><th>系统</th><th>表现</th></tr>
+    <tr><td>心血管</td><td>心慌、胸闷、心跳快</td></tr>
+    <tr><td>呼吸</td><td>气短、窒息感、过度换气</td></tr>
+    <tr><td>消化</td><td>胃痛、恶心、喉咙堵</td></tr>
+    <tr><td>神经肌肉</td><td>手抖、肌肉紧绷、头痛</td></tr>
+    <tr><td>自主神经</td><td>出汗、口干、脸红、尿频</td></tr>
+    <tr><td>睡眠</td><td>入睡困难、易醒、多梦</td></tr>
+  </table>
+  <div class="callout" style="margin-top: 16px;">这些症状是<strong>真实的</strong>——肾上腺素和皮质醇在身体里是真的在起作用。不是"想出来的"。</div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>讲到"不是想出来的"时停顿一下。这句话对临床工作者很重要——它影响他们怎么看待病人、怎么说话。约3分钟。</div>
+</div>
+
+<!-- 7: Panic -->
+<div class="slide">
+  <h2>急性发作 · 惊恐发作</h2>
+  <p><strong>特征：</strong>突然出现，10分钟内达到顶峰</p>
+  <p style="margin-top: 12px;"><strong>至少出现 4 项：</strong></p>
+  <ul>
+    <li>心悸、心跳加速</li>
+    <li>出汗、发抖</li>
+    <li>气短、窒息感</li>
+    <li>胸痛或胸闷</li>
+    <li>恶心、头晕</li>
+    <li>发冷或发热感</li>
+    <li>感觉不真实（像在做梦）</li>
+    <li>害怕失控、害怕死亡</li>
+  </ul>
+  <div class="callout">临床上常见：患者反复跑急诊，检查全正常，但仍然不相信自己没事。</div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>问："你们科室有没有'常客'？反复来看病的？"让学员自己说出来，比直接讲更有冲击力。约3分钟。</div>
+</div>
+
+<!-- 8: Anxiety types -->
+<div class="slide">
+  <h2>四种常见焦虑障碍</h2>
+  <table>
+    <tr><th>类型</th><th>核心特征</th></tr>
+    <tr><td>广泛性焦虑</td><td>持续 6 个月以上的弥漫性担忧</td></tr>
+    <tr><td>惊恐障碍</td><td>反复惊恐发作 + 持续担心再次发作</td></tr>
+    <tr><td>社交焦虑</td><td>害怕被审视、被评判，回避社交</td></tr>
+    <tr><td>特定恐惧症</td><td>对特定对象或情境的过度恐惧</td></tr>
+  </table>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>快速过，不展开。"今天重点是识别症状，不要求你们做诊断分类。知道有这些类型就够了。"约2分钟。</div>
+</div>
+
+<!-- 9: Depression emotion -->
+<div class="slide">
+  <h2>抑郁障碍 · 情绪症状</h2>
+  <table>
+    <tr><th>症状</th><th>具体表现</th></tr>
+    <tr><td><strong>情绪低落</strong></td><td>持续的悲伤、空虚、无望感。不是"心情不好"，是"灰色的世界"。</td></tr>
+    <tr><td><strong>兴趣减退</strong></td><td>以前喜欢的事提不起劲——吃饭、聊天、甚至性。这叫"快感缺失"。</td></tr>
+    <tr><td><strong>无价值感/自责</strong></td><td>觉得自己没用、拖累别人。对过去的小事反复自责。</td></tr>
+  </table>
+  <div class="callout" style="margin-top: 16px;">"我不是不想理，我是没那个心力了。"——这就是快感缺失，不是懒。</div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>讲退休教师的案例——"有一个退休教师，女儿说她半年不出门、不看电视、连最喜欢的孙子来了也不理。她自己说：我不是不想理，我是没那个心力了。"约3分钟。</div>
+</div>
+
+<!-- 10: Depression cognitive -->
+<div class="slide">
+  <h2>抑郁障碍 · 脑子也变慢了</h2>
+  <ul>
+    <li>注意力难以集中，看不进书、看不了电视</li>
+    <li>犹豫不决——连"中午吃什么"都做不了决定</li>
+    <li>记忆下降，尤其是近事记忆</li>
+  </ul>
+  <h3>消极思维三联征</h3>
+  <table>
+    <tr><td>对过去</td><td><strong>自责</strong>——"我当初不该那样"</td></tr>
+    <tr><td>对现在</td><td><strong>不满</strong>——"我现在什么都做不了"</td></tr>
+    <tr><td>对未来</td><td><strong>绝望</strong>——"以后也不会好了"</td></tr>
+  </table>
+  <div class="warning" style="margin-top: 16px;">
+    <strong>严重时的发展路径：</strong>无望 → 无助 → 无用 → 自杀意念
+  </div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>认知症状容易被忽视，尤其老年人——他们不会说"我抑郁"，只会说"我老了不中用了"。提醒学员注意这一点。约3分钟。</div>
+</div>
+
+<!-- 11: Depression somatic -->
+<div class="slide">
+  <h2>抑郁障碍 · 身体也是信号</h2>
+  <table>
+    <tr><th>表现</th><th>典型特征</th></tr>
+    <tr><td>睡眠</td><td>早醒（比平时早 2 小时以上，醒了睡不着）</td></tr>
+    <tr><td>食欲/体重</td><td>多数下降；少数"非典型抑郁"暴食嗜睡</td></tr>
+    <tr><td>精力</td><td>什么都没做就累，休息也缓不过来</td></tr>
+    <tr><td>精神运动</td><td>激越（坐不住、搓手）或迟滞（说话慢、动作慢）</td></tr>
+    <tr><td>疼痛</td><td>头痛、背痛、全身酸痛——查不出器质性原因</td></tr>
+  </table>
+  <div class="callout" style="margin-top: 16px;">
+    <strong>晨重暮轻：</strong>早上最难受，傍晚好转。这是抑郁比较有特征性的表现。
+  </div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>"早醒 + 晨重暮轻"是重点，让学员记下来。问："有没有病人跟你说过，早上最难受，到了晚上好一点？"约3分钟。</div>
+</div>
+
+<!-- 12: Danger signals -->
+<div class="slide">
+  <h2>需要警惕的危险信号</h2>
+  <div class="warning">
+    <p><strong>以下情况需要立即关注：</strong></p>
+    <ul style="margin-top: 8px;">
+      <li>谈论死亡、表达"活着没意思"</li>
+      <li>安排后事、写遗书</li>
+      <li>突然把贵重物品送人</li>
+      <li>从极度痛苦突然变得异常平静</li>
+    </ul>
+  </div>
+  <div class="callout" style="margin-top: 20px;">
+    问"你有没有想过结束生命"，<strong>不会把念头"塞进去"</strong>——<br>反而可能给患者一个开口的机会。
+  </div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>最后这句话要讲得慢一点、肯定一点。很多临床工作者怕问。告诉他们：<strong>不问才是真正的风险。</strong>约3分钟。</div>
+</div>
+
+<!-- 13: Compare -->
+<div class="slide">
+  <h2>焦虑和抑郁，怎么分？</h2>
+  <table>
+    <tr><th>维度</th><th>焦虑为主</th><th>抑郁为主</th></tr>
+    <tr><td>时间指向</td><td>未来（担心将要发生的事）</td><td>过去/现在（沉浸在丧失中）</td></tr>
+    <tr><td>核心情绪</td><td>恐惧、紧张</td><td>悲伤、空虚</td></tr>
+    <tr><td>动力</td><td>高唤醒（坐立不安）</td><td>低唤醒（没劲、不想动）</td></tr>
+    <tr><td>典型自述</td><td>"我好怕"</td><td>"我好累"</td></tr>
+  </table>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>表格是理论区分。接下来一页讲现实——两者经常混在一起。约2分钟。</div>
+</div>
+
+<!-- 14: Comorbidity -->
+<div class="slide">
+  <h2>现实中，更多是混合状态</h2>
+  <h3>常见路径</h3>
+  <ul>
+    <li>长期焦虑耗尽精力 → 继发抑郁</li>
+    <li>抑郁丧失应对能力 → 对生活产生焦虑</li>
+  </ul>
+  <h3>共病时</h3>
+  <ul>
+    <li>自杀风险更高</li>
+    <li>功能损害更重</li>
+    <li>治疗难度更大</li>
+  </ul>
+  <div class="callout" style="margin-top: 16px;">
+    焦虑和抑郁不是"要么这个要么那个"，<br>它们经常<strong>同时存在</strong>。
+  </div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>重点传达：现实中纯焦虑或纯抑郁不多见，共病是常态。约2分钟。</div>
+</div>
+
+<!-- 15: Screening -->
+<div class="slide">
+  <h2>快速筛查工具</h2>
+  <table>
+    <tr><th>工具</th><th>用途</th><th>条目</th><th>耗时</th></tr>
+    <tr><td>GAD-7</td><td>广泛性焦虑</td><td>7 题</td><td>2 分钟</td></tr>
+    <tr><td>PHQ-9</td><td>抑郁</td><td>9 题</td><td>3 分钟</td></tr>
+    <tr><td>HADS</td><td>焦虑 + 抑郁</td><td>14 题</td><td>5 分钟</td></tr>
+  </table>
+  <div class="warning" style="margin-top: 16px;">
+    ⚠️ 筛查工具 ≠ 诊断工具<br>
+    阳性提示需要进一步评估，不能替代临床访谈。
+  </div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>如果学员有兴趣，补充："这些量表网上都能找到，免费使用。下次碰到可疑的患者，花两分钟让他填一下，比自己猜强。"约2分钟。</div>
+</div>
+
+<!-- 16: Case 1 -->
+<div class="slide">
+  <h2>案例讨论 ①</h2>
+  <div class="callout">
+    <p>35 岁女性，近 3 个月反复因"心慌、胸闷"跑急诊 4 次。</p>
+    <p style="margin-top: 8px;">每次心电图、心肌酶、心脏彩超均正常。</p>
+    <p style="margin-top: 8px;">她说："我觉得下一秒就要死了。"</p>
+    <p style="margin-top: 8px;">不发作时也担心下一次什么时候来，不敢一个人出门。</p>
+  </div>
+  <h3>讨论</h3>
+  <ol>
+    <li>这是什么情况？</li>
+    <li>还有哪些信息你想了解？</li>
+  </ol>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>让学员讨论 3-5 分钟。引导方向——惊恐障碍典型表现：反复惊恐发作 + 预期焦虑 + 回避行为。补充提问：发作频率？睡眠？有无应激事件？有无自杀风险？约5分钟。</div>
+</div>
+
+<!-- 17: Case 2 -->
+<div class="slide">
+  <h2>案例讨论 ②</h2>
+  <div class="callout">
+    <p>52 岁男性，半年前退休。</p>
+    <p style="margin-top: 8px;">家人发现他越来越"懒"：不起床、不洗澡、不接电话。</p>
+    <p style="margin-top: 8px;">他自己说："浑身没劲，睡不醒。"</p>
+    <p style="margin-top: 8px;">问他心情怎么样，他说："没什么，就是老了不中用了。"</p>
+  </div>
+  <h3>讨论</h3>
+  <ol>
+    <li>这是抑郁还是正常衰老？</li>
+    <li>你怎么区分？</li>
+  </ol>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>引导注意——"老了不中用"可能是自责，不是谦虚；"睡不醒"可能是嗜睡型抑郁。正常衰老不会放弃基本生活自理。问学员：要筛查用什么工具？（PHQ-9）约5分钟。</div>
+</div>
+
+<!-- 18: Summary -->
+<div class="slide">
+  <h2>小结 · 三句话</h2>
+  <div style="margin: 32px 0;">
+    <p style="font-size: 1.2em; margin-bottom: 24px; padding-left: 20px; border-left: 4px solid var(--accent);">
+      <strong>1.</strong> 焦虑和抑郁都会"长在身体上"<br>
+      <span style="color: var(--muted); font-size: .85em;">不要当成"想太多"</span>
+    </p>
+    <p style="font-size: 1.2em; margin-bottom: 24px; padding-left: 20px; border-left: 4px solid var(--accent);">
+      <strong>2.</strong> 躯体症状 + 情绪症状 + 功能损害，三位一体看<br>
+      <span style="color: var(--muted); font-size: .85em;">单看一项容易漏</span>
+    </p>
+    <p style="font-size: 1.2em; padding-left: 20px; border-left: 4px solid var(--accent);">
+      <strong>3.</strong> 问到自杀风险时：直接、温和、不带评判<br>
+      <span style="color: var(--muted); font-size: .85em;">你问，就是给机会</span>
+    </p>
+  </div>
+  <div class="notes-content">👩‍🏫 <strong>讲师备注：</strong>三句话各停顿一下，让学员消化。最后一句话语气放轻。约2分钟。</div>
+</div>
+
+<!-- 19: References -->
+<div class="slide">
+  <h2>参考资料</h2>
+  <ul>
+    <li>GAD-7 / PHQ-9 中文版（免费量表）</li>
+    <li>ICD-11 / DSM-5 诊断标准</li>
+    <li>中国抑郁障碍防治指南（第二版）</li>
+    <li>中国焦虑障碍防治指南</li>
+  </ul>
+  <div style="margin-top: 40px; text-align: center; color: var(--muted);">
+    <p>谢谢大家</p>
+  </div>
+</div>
+
+</div><!-- /slides -->
+</div><!-- /slides-wrapper -->
+
+<nav>
+  <button id="prevBtn" onclick="goSlide(current - 1)">← 上一页</button>
+  <span class="dot-group" id="dots"></span>
+  <span class="page-indicator" id="pageNum"></span>
+  <button id="nextBtn" onclick="goSlide(current + 1)">下一页 →</button>
+</nav>
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+function goSlide(n) {
+  if (n < 0 || n >= total) return;
+  slides[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+  updateNav();
+}
+
+function updateNav() {
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === total - 1;
+  document.getElementById('pageNum').textContent = `${current + 1} / ${total}`;
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i === current ? ' active' : '');
+    d.onclick = () => goSlide(i);
+    dots.appendChild(d);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault();
+    goSlide(current + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    goSlide(current - 1);
+  }
+});
+
+// Init
+slides[0].classList.add('active');
+updateNav();
+</script>
+
+</body>
+</html>
